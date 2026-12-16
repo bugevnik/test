@@ -84,6 +84,7 @@
             field_id: FIELD_ID,
             query: query
         }));
+        return xhr;
     }
 
     function getOptionItems(select) {
@@ -311,14 +312,10 @@
                 activeRequest.abort();
             }
 
-            activeRequest = {
-                abort: function () {}
-            };
-
             var status = createElement('div', 'bx-element-binding__status', 'Поиск...');
             results.appendChild(status);
 
-            requestItems(query, function (error, items) {
+            activeRequest = requestItems(query, function (error, items) {
                 if (sequence !== requestSequence || wrapper.className.indexOf('is-open') === -1) {
                     return;
                 }
