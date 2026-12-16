@@ -24,7 +24,7 @@ if (!CModule::IncludeModule('iblock')) {
 
 $fieldId = intval(isset($_REQUEST['field_id']) ? $_REQUEST['field_id'] : 0);
 $query = trim(isset($_REQUEST['q']) ? $_REQUEST['q'] : '');
-if ($fieldId <= 0 || $query === '' || strlen($query) < 2) {
+if ($fieldId <= 0 || ($query !== '' && strlen($query) < 2)) {
     sie_json_response(array('items' => array()), '');
 }
 if (function_exists('mb_substr')) {
@@ -69,7 +69,7 @@ $rs = CIBlockElement::GetList(
     array('NAME' => 'ASC', 'ID' => 'ASC'),
     $filter,
     false,
-    array('nTopCount' => 20),
+    array('nTopCount' => 50),
     array('ID', 'NAME')
 );
 while ($row = $rs->Fetch()) {
