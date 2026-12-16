@@ -23,7 +23,7 @@ Bitrix 16.5.4 is old enough that current D7 documentation is not authoritative f
 - /bitrix/modules/main/classes/general/usertypeelement.php
 - /bitrix/modules/iblock/classes/general/iblock.php (for element queries / permissions)
 
-Confirm the actual callback invocation arguments for settings, edit, multiple edit, list view, validation and save.
+The inspected legacy manager invokes the edit callbacks with two arguments: `($arUserField, $arHtmlControl)`. For multiple edit forms it checks for the method named `GetEditFormHTMLMulty` (legacy spelling with one “l” in “Multy”). Settings are called as `GetSettingsHTML($arUserField, $arHtmlControl, $bVarsFromForm)`. The type validation callback follows the native type contract `CheckFields($arUserField, $value)` and returns an array of errors (empty when valid).
 
 ## Value storage
 
