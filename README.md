@@ -1,28 +1,26 @@
-# Searchable IBlock Element — custom Bitrix user-field type
+# Searchable IBlock Element — Bitrix module
 
-Reusable main-module user-field type for legacy 1C-Bitrix installations.
+Installable module for Bitrix Site Management 16.5.4 and PHP 5.6.40.
 
-**Target:** Bitrix Site Management 16.5.4, PHP 5.6.40.
+Module ID: `bug.searchableiblockelement`
 
-## What it does
+Adds the user-field type **«Привязка к элементу инфоблока с поиском»**. Each field definition chooses its own target information block; the owner entity and target block are independent. Standard Bitrix `MULTIPLE` controls single/multiple values.
 
-Adds the user-field type **«Привязка к элементу инфоблока с поиском»**. Each field definition has its own target information block. The edit control searches elements over AJAX and supports both single and the standard Bitrix multiple-value mode.
+## Installation
 
-It is independent of the owner entity: the field can be attached to sections or elements of any information block and select from a different target information block.
+1. Copy `local/modules/bug.searchableiblockelement/` to the same path on the site.
+2. In the administrative panel open **Marketplace → Установленные решения** (or the local modules installation page), find **Searchable IBlock Element User Field**, and install it.
+3. Create a user field and choose the new type. Select its target information block and options.
 
-## Install
+No edits to either `/local/php_interface/init.php` or `/bitrix/php_interface/init.php` are required. The installer registers `OnUserTypeBuildList`; the uninstaller removes that registration.
 
-See [docs/installation.md](docs/installation.md). In brief, copy the `local/php_interface/include/searchable_iblock_element` directory and include its `init.php` from `/local/php_interface/init.php`.
+## Package
 
-## Implementation
+- `install/index.php` — module installation/uninstallation.
+- `include.php` — event callback bootstrap.
+- `lib/searchableiblockelementusertype.php` — custom user-field class.
+- `ajax.php`, `element_binding.js`, `element_binding.css` — search endpoint and control assets.
 
-- Main-module extension point: `OnUserTypeBuildList`.
-- Type ID: `searchable_iblock_element`.
-- Stored values: standard integer element IDs; standard user-field `MULTIPLE` flag controls multiplicity.
-- Search endpoint trusts the field definition ID only; target iblock is read from server-side field settings.
-- Vanilla JavaScript + XMLHttpRequest; no third-party dependencies.
-- PHP 5.6-compatible syntax; legacy Bitrix APIs only.
+## Status
 
-## Development status
-
-Initial implementation is committed to `feature/universal-user-field`. It still requires acceptance testing on an actual Bitrix 16.5.4 / PHP 5.6.40 staging site. See [the test checklist](docs/installation.md#current-implementation-status), [architecture](docs/architecture.md), and [compatibility notes](docs/bitrix-16-compatibility.md).
+Initial module package. It requires acceptance testing on an actual Bitrix 16.5.4 / PHP 5.6.40 staging site. See [installation and test checklist](docs/installation.md), [architecture](docs/architecture.md), and [compatibility notes](docs/bitrix-16-compatibility.md).
