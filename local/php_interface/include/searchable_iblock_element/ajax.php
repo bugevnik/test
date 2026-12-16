@@ -38,7 +38,14 @@ $arField = $rsField->Fetch();
 if (!$arField || $arField['USER_TYPE_ID'] !== 'searchable_iblock_element') {
     sie_json_response(array('error' => 'Неизвестное пользовательское поле.'), '404 Not Found');
 }
-$settings = strlen($arField['SETTINGS']) ? unserialize($arField['SETTINGS']) : array();
+$rawSettings = isset($arField['SETTINGS']) ? $arField['SETTINGS'] : array();
+if (is_array($rawSettings)) {
+    $settings = $rawSettings;
+} elseif (is_string($rawSettings) && strlen($rawSettings)) {
+    $settings = unserialize($rawSettings);
+} else {
+    $settings = array();
+}
 if (!is_array($settings)) {
     $settings = array();
 }
