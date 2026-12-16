@@ -1,157 +1,89 @@
 (function () {
     'use strict';
 
-    function ready(fn) {
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', fn);
-        } else {
-            fn();
-        }
+    function each(list, callback) {
+        for (var i = 0; i < list.length; i++) callback(list[i], i);
     }
 
     function init(root) {
-        if (root.getAttribute('data-sie-ready') === 'Y') {
-            return;
-        }
+        if (root.getAttribute('data-sie-ready') === 'Y') return;
         root.setAttribute('data-sie-ready', 'Y');
 
-        var fieldId = root.getAttribute('data-field-id');
         var endpoint = root.getAttribute('data-endpoint');
+        var fieldId = root.getAttribute('data-field-id');
         var multiple = root.getAttribute('data-multiple') === 'Y';
         var showId = root.getAttribute('data-show-id') === 'Y';
-        var selected = root.querySelector('.sie-selected');
-        var emptyValue = root.querySelector('.sie-empty-value');
+        var button = root.querySelector('.sie-select');
+        var dropdown = root.querySelector('.sie-dropdown');
         var input = root.querySelector('.sie-search');
         var results = root.querySelector('.sie-results');
         var status = root.querySelector('.sie-status');
-        var xhr = null;
-        var timer = null;
-        var requestNo = 0;
-        var activeIndex = -1;
+        var timer = null, xhr = null, requestNo = 0, opened = false;
 
-        if (!input) {
-            return;
+        function selectedInputs() { return root.querySelectorAll('.sie-value'); }
+        function selectedIds() {
+            var ids = {};
+            each(selectedInputs(), function (el) { if (el.value) ids[el.value] = true; });
+            return ids;
         }
-
-        function chips() {
-            return selected.querySelectorAll('.sie-chip');
+        function updateCaption() {
+            var labels = [];
+            each(selectedInputs(), function (el) {
+                var label = el.getAttribute('data-label');
+                if (label) labels.push(label);
+            });
+            button.textContent = labels.length ? labels.join(', ') : root.getAttribute('data-placeholder');
+            var caret = document.createElement('span');
+            caret.className = 'sie-caret';
+            caret.setAttribute('aria-hidden', 'true');
+            button.appendChild(caret);
         }
-
-        function hasId(id) {
-            var all = chips();
-            for (var i = 0; i < all.length; i++) {
-                if (all[i].getAttribute('data-id') === String(id)) {
-                    return true;
-                }
-            }
-            return false;
+        function close() {
+            dropdown.hidden = true;
+            button.setAttribute('aria-expanded', 'false');
+            opened = false;
         }
-
         function clearResults() {
-            while (results.firstChild) {
-                results.removeChild(results.firstChild);
-            }
-            activeIndex = -1;
+            while (results.firstChild) results.removeChild(results.firstChild);
         }
-
-        function addItem(item) {
-            if (!item || !item.id || hasId(item.id)) {
-                return;
-            }
-            if (!multiple) {
-                var previous = chips();
-                for (var p = 0; p < previous.length; p++) {
-                    selected.removeChild(previous[p]);
-                }
-            }
-            var chip = document.createElement('span');
-            chip.className = 'sie-chip';
-            chip.setAttribute('data-id', item.id);
-
-            var caption = document.createElement('span');
-            caption.className = 'sie-chip-title';
-            caption.textContent = (showId ? '[' + item.id + '] ' : '') + item.name;
-            chip.appendChild(caption);
-
-            var remove = document.createElement('button');
-            remove.type = 'button';
-            remove.className = 'sie-remove';
-            remove.setAttribute('aria-label', 'Удалить');
-            remove.innerHTML = '&times;';
-            chip.appendChild(remove);
-
-            if (multiple) {
-                var hidden = document.createElement('input');
-                hidden.type = 'hidden';
-                hidden.name = emptyValue.name;
-                hidden.value = item.id;
-                chip.appendChild(hidden);
-            } else {
-                emptyValue.value = item.id;
-            }
-            selected.appendChild(chip);
-            input.value = '';
-            clearResults();
-            status.textContent = '';
-            if (!multiple) {
-                input.focus();
-            }
-        }
-
         function render(items) {
             clearResults();
-            if (!items.length) {
-                status.textContent = 'Ничего не найдено';
-                return;
-            }
-            status.textContent = '';
-            for (var i = 0; i < items.length; i++) {
-                if (hasId(items[i].id)) {
-                    continue;
-                }
+            var chosen = selectedIds();
+            var count = 0;
+            each(items, function (item) {
+                if (!item || !item.id) return;
+                count++;
                 var option = document.createElement('button');
                 option.type = 'button';
                 option.className = 'sie-option';
                 option.setAttribute('role', 'option');
-                option.setAttribute('data-index', i);
-                option._sieItem = items[i];
-                option.textContent = (showId ? '[' + items[i].id + '] ' : '') + items[i].name;
+                option.setAttribute('aria-selected', chosen[String(item.id)] ? 'true' : 'false');
+                option.setAttribute('data-id', item.id);
+                option._sieItem = item;
+                option.textContent = (showId ? '[' + item.id + '] ' : '') + item.name;
+                if (chosen[String(item.id)]) option.className += ' is-selected';
                 results.appendChild(option);
-            }
-            if (!results.firstChild) {
-                status.textContent = 'Все найденные элементы уже выбраны';
-            }
+            });
+            status.textContent = count ? '' : 'Элементы не найдены';
         }
-
-        function search() {
-            var query = input.value.replace(/^\s+|\s+$/g, '');
-            clearResults();
-            if (query.length < 2) {
-                status.textContent = '';
-                return;
-            }
-            if (xhr) {
-                xhr.abort();
-            }
+        function search(query) {
+            if (xhr) xhr.abort();
             var current = ++requestNo;
-            status.textContent = 'Поиск…';
+            status.textContent = 'Загрузка...';
+            clearResults();
             xhr = new XMLHttpRequest();
             xhr.open('GET', endpoint + '?field_id=' + encodeURIComponent(fieldId) +
-                '&q=' + encodeURIComponent(query) + '&sessid=' + encodeURIComponent(root.getAttribute('data-sessid') || ''), true);
+                '&q=' + encodeURIComponent(query) + '&sessid=' +
+                encodeURIComponent(root.getAttribute('data-sessid') || ''), true);
             xhr.onreadystatechange = function () {
-                if (xhr.readyState !== 4 || current !== requestNo) {
-                    return;
-                }
+                if (xhr.readyState !== 4 || current !== requestNo) return;
                 if (xhr.status < 200 || xhr.status >= 300) {
-                    status.textContent = 'Ошибка поиска';
+                    status.textContent = 'Не удалось загрузить элементы';
                     return;
                 }
                 try {
                     var data = JSON.parse(xhr.responseText);
-                    if (data.error) {
-                        status.textContent = data.error;
-                        return;
-                    }
+                    if (data.error) { status.textContent = data.error; return; }
                     render(data.items || []);
                 } catch (e) {
                     status.textContent = 'Некорректный ответ сервера';
@@ -159,68 +91,82 @@
             };
             xhr.send(null);
         }
-
-        input.addEventListener('input', function () {
-            if (timer) {
-                window.clearTimeout(timer);
+        function open() {
+            if (opened) return;
+            opened = true;
+            dropdown.hidden = false;
+            button.setAttribute('aria-expanded', 'true');
+            input.value = '';
+            search('');
+            input.focus();
+        }
+        function choose(item) {
+            var existing = selectedInputs(), found = false;
+            each(existing, function (el) {
+                if (el.value === String(item.id)) found = true;
+            });
+            if (multiple) {
+                if (found) {
+                    each(existing, function (el) {
+                        if (el.value === String(item.id)) el.parentNode.removeChild(el);
+                    });
+                } else {
+                    var hidden = document.createElement('input');
+                    hidden.type = 'hidden';
+                    hidden.className = 'sie-value';
+                    hidden.name = existing.length ? existing[0].name : root.getAttribute('data-name');
+                    hidden.value = item.id;
+                    hidden.setAttribute('data-label', (showId ? '[' + item.id + '] ' : '') + item.name);
+                    root.insertBefore(hidden, button);
+                }
+                updateCaption();
+                search(input.value.replace(/^\s+|\s+$/g, ''));
+            } else {
+                var hiddenSingle = root.querySelector('.sie-value');
+                hiddenSingle.value = item.id;
+                hiddenSingle.setAttribute('data-label', (showId ? '[' + item.id + '] ' : '') + item.name);
+                updateCaption();
+                close();
             }
-            timer = window.setTimeout(search, 250);
-        });
+        }
 
+        each(selectedInputs(), function (el) {
+            var chipLabel = '';
+            var optionNodes = [];
+            // Initial label is rendered by PHP in the button; preserve it until a new selection.
+            el.setAttribute('data-label', chipLabel);
+        });
+        // Keep the server-rendered caption when no selection is changed.
+        button.addEventListener('click', function () { if (opened) close(); else open(); });
+        input.addEventListener('input', function () {
+            if (timer) window.clearTimeout(timer);
+            timer = window.setTimeout(function () {
+                var query = input.value.replace(/^\s+|\s+$/g, '');
+                if (query.length && query.length < 2) {
+                    clearResults();
+                    status.textContent = 'Введите не менее двух символов.';
+                    return;
+                }
+                search(query);
+            }, 250);
+        });
         results.addEventListener('click', function (event) {
             var target = event.target;
-            while (target && target !== results && !target.classList.contains('sie-option')) {
-                target = target.parentNode;
-            }
-            if (target && target._sieItem) {
-                addItem(target._sieItem);
-            }
+            while (target && target !== results && !target.classList.contains('sie-option')) target = target.parentNode;
+            if (target && target._sieItem) choose(target._sieItem);
         });
-
-        selected.addEventListener('click', function (event) {
-            if (event.target.classList.contains('sie-remove')) {
-                var chip = event.target.parentNode;
-                selected.removeChild(chip);
-                if (!multiple) {
-                    emptyValue.value = '';
-                }
-            }
-        });
-
         input.addEventListener('keydown', function (event) {
-            var options = results.querySelectorAll('.sie-option');
-            if (event.key === 'ArrowDown' && options.length) {
-                event.preventDefault();
-                activeIndex = Math.min(activeIndex + 1, options.length - 1);
-                for (var i = 0; i < options.length; i++) {
-                    options[i].classList.toggle('is-active', i === activeIndex);
-                }
-            } else if (event.key === 'ArrowUp' && options.length) {
-                event.preventDefault();
-                activeIndex = Math.max(activeIndex - 1, 0);
-                for (var j = 0; j < options.length; j++) {
-                    options[j].classList.toggle('is-active', j === activeIndex);
-                }
-            } else if (event.key === 'Enter' && activeIndex >= 0 && options[activeIndex]) {
-                event.preventDefault();
-                addItem(options[activeIndex]._sieItem);
-            } else if (event.key === 'Escape') {
-                clearResults();
-                status.textContent = '';
-            }
+            if (event.key === 'Escape') { close(); button.focus(); }
         });
-
         document.addEventListener('click', function (event) {
-            if (!root.contains(event.target)) {
-                clearResults();
-            }
+            if (!root.contains(event.target)) close();
         });
     }
 
-    ready(function () {
+    function ready() {
         var fields = document.querySelectorAll('.searchable-iblock-element');
-        for (var i = 0; i < fields.length; i++) {
-            init(fields[i]);
-        }
-    });
+        each(fields, init);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+    else ready();
 }());
