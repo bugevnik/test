@@ -1,125 +1,60 @@
-# Architecture
+# Архитектура модуля
 
-## 1. Correct Bitrix extension point
+## 1. Точка расширения 1С-Битрикс
 
-The requested field is a **main-module user field** (пользовательское поле), like the field shown on the section edit form. It is not an information-block property (пользовательское свойство инфоблока).
+Реализуется пользовательское поле главного модуля, а не пользовательское свойство инфоблока.
 
-Register the type through:
+Регистрация выполняется через:
+- модуль: `main`;
+- событие: `OnUserTypeBuildList`;
+- идентификатор типа: `searchable_iblock_element`;
+- класс: `SearchableIBlockElementUserType`;
+- базовый тип: `int`.
 
-- module: main
-- event: OnUserTypeBuildList
-- unique USER_TYPE_ID: searchable_iblock_element
-- CLASS_NAME: SearchableIBlockElementUserType
-- BASE_TYPE: int
+Событие `OnIBlockPropertyBuildList` относится к другому механизму — пользовательским свойствам инфоблоков — и здесь не применяется.
 
-Do not register through OnIBlockPropertyBuildList. That event is for iblock element properties and is a different API.
+## 2. Область применения
 
-## 2. Scope and reusability
+Поле должно работать у сущностей, относящихся к разделам и элементам любых инфоблоков. Инфоблок-владелец сущности и инфоблок, из которого выбираются элементы, не связаны между собой.
 
-The type must work when attached to user-field entities belonging to:
-- sections of any iblock (for example IBLOCK_{ownerId}_SECTION);
-- elements of any iblock (for example IBLOCK_{ownerId}_ELEMENT).
+Настройки хранятся отдельно в определении каждого пользовательского поля. Идентификаторы инфоблоков и имена полей не зашиваются в код.
 
-The iblock that owns the entity and the iblock from which the selected element is taken are independent.
+## 3. Настройки поля
 
-Each user-field definition stores its own settings. The target iblock is read from that field's SETTINGS at runtime. No field ID, FIELD_NAME, owner iblock ID, or target iblock ID may be hardcoded.
+- `IBLOCK_ID` — целевой инфоблок;
+- `ACTIVE_FILTER` — исключать неактивные элементы (по умолчанию включено);
+- `SHOW_ID` — показывать идентификатор рядом с названием (по умолчанию включено).
 
-## 3. Field settings
+Количество выбираемых элементов задаётся штатным параметром Битрикс «Множественное».
 
-First implementation settings:
-- IBLOCK_ID — required target iblock, selected from available iblocks;
-- ACTIVE_FILTER — whether inactive elements are excluded (default Y);
-- SHOW_ID — whether the element ID is shown next to the title (default Y).
+## 4. Хранение и отображение значений
 
-The built-in MULTIPLE flag of the user field controls one or many selected elements. It is not duplicated as a custom setting.
+Значения хранятся как обычные числовые идентификаторы элементов. JSON, отдельная таблица и дублирование штатного признака множественности не используются.
 
-The settings form must preserve submitted values when validation fails and must safely handle a field being edited after its target iblock was deleted.
+Для множественного поля необходимо соблюдать массивный формат значений, ожидаемый менеджером пользовательских полей целевой версии Битрикс. Для очищенного поля также требуется передавать корректное пустое значение.
 
-## 4. Rendering and value contract
+## 5. AJAX-поиск
 
-- Render the control from the user-type edit callback using the current field's HTML control name and value.
-- Keep the actual submitted value(s) in ordinary form controls with the exact names supplied by Bitrix.
-- For multiple fields, implement the legacy multiple edit callback and preserve the array-shaped values expected by the user-field manager.
-- Existing stored values must be resolved to element titles even if those elements are not in the first AJAX result page.
-- A cleared control must submit an empty value in the shape expected by Bitrix.
-- Do not use the original iblock_element user type behind the scenes; this is a separate registered type with its own UI.
+Клиент передаёт идентификатор определения пользовательского поля и строку поиска. Идентификатор целевого инфоблока из браузера не принимается.
 
-## 5. AJAX search
+Сервер:
+1. Подключает ядро Битрикс.
+2. Проверяет авторизацию и сессионный токен.
+3. Загружает определение поля по идентификатору.
+4. Проверяет, что тип поля — `searchable_iblock_element`.
+5. Получает целевой инфоблок из настроек поля.
+6. Проверяет права чтения инфоблока и применяет проверку прав к запросу элементов.
+7. Ищет по названию и, если запрос числовой, по точному идентификатору.
+8. Возвращает ограниченный список, содержащий только идентификатор и название.
 
-The endpoint receives the current user-field identifier and search text. It must not trust a client-supplied target iblock ID.
+## 6. JavaScript и CSS
 
-Server-side flow:
-1. Bootstrap Bitrix.
-2. Require an authenticated administrative session and validate the Bitrix session token.
-3. Load the user-field definition by the supplied field identifier.
-4. Verify USER_TYPE_ID is searchable_iblock_element.
-5. Read the configured target IBLOCK_ID from the field's SETTINGS.
-6. Verify access to the target iblock and apply element-level permission checks in the element query.
-7. Validate and normalize the search string.
-8. Search by element name and optionally exact numeric ID.
-9. Return a bounded JSON result containing only ID and name.
+Используются обычный JavaScript и XMLHttpRequest, без зависимости от jQuery. Предусмотрены задержка перед поиском, отмена или игнорирование устаревших запросов, безопасный вывод текста через `textContent`, управление мышью и клавиатурой, а также поддержка нескольких экземпляров поля на одной форме.
 
-The endpoint must not expose arbitrary iblocks by accepting a free target IBLOCK_ID from the browser.
+## 7. Ограничения целевой платформы
 
-## 6. JavaScript and CSS
+Код рассчитан на PHP 5.6 и API 1С-Битрикс 16.5.4. Не используются пространства имён, типы аргументов и возвращаемых значений, оператор объединения с null и API D7, появившиеся в более новых версиях.
 
-- Vanilla JavaScript and XMLHttpRequest; no jQuery dependency and no external plugins.
-- Namespace all CSS classes under .searchable-iblock-element.
-- Debounce text input.
-- Abort or ignore stale requests.
-- Render server-returned strings using textContent, never HTML concatenation.
-- Support mouse, keyboard (arrows, Enter, Escape), focus, outside click, clear, and loading/empty/error states.
-- Multiple selection must show removable selected chips and preserve all selected IDs.
-- The script must initialize controls by a data attribute / generated instance ID, not by a fixed field name.
-- Support more than one instance of this field on a single admin form.
+## 8. Проверки перед эксплуатацией
 
-## 7. PHP 5.6 and Bitrix 16.5 constraints
-
-- No namespaces, scalar/return type declarations, anonymous classes, null coalescing, short array syntax is avoided for broad legacy consistency.
-- Use legacy event registration AddEventHandler('main', 'OnUserTypeBuildList', ...).
-- Do not use D7-only APIs, modern user-field BaseType, or modern AJAX actions.
-- Avoid relying on APIs introduced after Bitrix 16.5.
-- Use CModule::IncludeModule('iblock'), CIBlock, CIBlockElement, CUserTypeEntity and legacy global user-field APIs where appropriate.
-
-## 8. Required callbacks / behavior checklist
-
-Implement and test the methods supported by the 16.5 main user-field manager:
-- GetUserTypeDescription
-- GetDBColumnType
-- PrepareSettings
-- GetSettingsHTML
-- GetEditFormHTML
-- GetEditFormHTMLMulty
-- GetAdminListViewHTML
-- GetAdminListEditHTML / GetAdminListEditHTMLMulty if the manager invokes them
-- GetFilterHTML
-- CheckFields
-- OnBeforeSave if required by the storage contract
-
-The exact callback signatures and whether a callback is optional must be confirmed against the installed 16.5.4 core source before finalizing. Do not copy modern D7 method signatures into this implementation.
-
-## 9. Installation
-
-The eventual package should be copyable into /local:
-- /local/php_interface/init.php (or a small include required from it)
-- /local/php_interface/include/searchable_iblock_element/
-  - usertype.php
-  - ajax.php or a controlled endpoint under /local/tools/
-  - element_binding.js
-  - element_binding.css
-
-Registration must be loaded on every request early enough for the user-field type to appear in the creation/edit form. Asset loading should be conditional on forms that actually render this type, or safely initialized only when its markup exists.
-
-## 10. Acceptance tests
-
-1. Create a field of this type on sections of iblock A, targeting iblock B.
-2. Create another field on elements of iblock C, targeting iblock D.
-3. Confirm each field searches only its own configured target iblock.
-4. Confirm two instances on one form do not collide.
-5. Save, reopen, change and clear a single value.
-6. Save, reopen, add and remove multiple values.
-7. Search an element that is not in the initial visible results.
-8. Confirm inactive-element behavior matches settings.
-9. Confirm unauthorized requests and invalid session tokens are rejected.
-10. Confirm wrong user-field IDs/types cannot be used to search.
-11. Confirm PHP 5.6 parses all PHP files and Bitrix 16.5.4 renders the type.
+Точные сигнатуры методов и формат множественных значений необходимо сверить с ядром установленной версии 16.5.4. Обязательны тесты установки, сохранения одиночных и множественных значений, прав доступа, AJAX-поиска и очистки поля.
