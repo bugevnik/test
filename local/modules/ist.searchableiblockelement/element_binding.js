@@ -71,25 +71,28 @@
             var current = ++requestNo;
             status.textContent = 'Загрузка...';
             clearResults();
-            xhr = new XMLHttpRequest();
-            xhr.open('GET', endpoint + '?field_id=' + encodeURIComponent(fieldId) +
+            var request = new XMLHttpRequest();
+            xhr = request;
+            request.open('GET', endpoint + '?field_id=' + encodeURIComponent(fieldId) +
                 '&q=' + encodeURIComponent(query) + '&sessid=' +
                 encodeURIComponent(root.getAttribute('data-sessid') || ''), true);
-            xhr.onreadystatechange = function () {
-                if (xhr.readyState !== 4 || current !== requestNo) return;
-                if (xhr.status < 200 || xhr.status >= 300) {
+            request.onreadystatechange = function () {
+                if (request.readyState !== 4 || current !== requestNo) return;
+                if (request.status < 200 || request.status >= 300) {
                     status.textContent = 'Не удалось загрузить элементы';
                     return;
                 }
                 try {
-                    var data = JSON.parse(xhr.responseText);
+                    var responseText = request.responseText.replace(/^\\uFEFF/, '').replace(/^\\s+/, '');
+                    var data = JSON.parse(responseText);
                     if (data.error) { status.textContent = data.error; return; }
                     render(data.items || []);
                 } catch (e) {
-                    status.textContent = 'Некорректный ответ сервера';
+                    status.textContent = 'Некорректный ответ сервера (HTTP ' + request.status + ').';
+                    if (window.console && window.console.error) window.console.error('Ответ AJAX модуля ist.searchableiblockelement:', request.responseText);
                 }
             };
-            xhr.send(null);
+            request.send(null);
         }
         function open() {
             if (opened) return;
