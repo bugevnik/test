@@ -1,26 +1,28 @@
-# Searchable IBlock Element — Bitrix module
+# Поиск и привязка элементов инфоблока — модуль 1С-Битрикс
 
-Installable module for Bitrix Site Management 16.5.4 and PHP 5.6.40.
+Устанавливаемый модуль для 1С-Битрикс: Управление сайтом 16.5.4 и PHP 5.6.40.
 
-Module ID: `bug.searchableiblockelement`
+- **Идентификатор модуля:** `ist.searchableiblockelement`
+- **Разработчик:** ИСТ
 
-Adds the user-field type **«Привязка к элементу инфоблока с поиском»**. Each field definition chooses its own target information block; the owner entity and target block are independent. Standard Bitrix `MULTIPLE` controls single/multiple values.
+Модуль добавляет тип пользовательского поля главного модуля **«Привязка к элементу инфоблока с поиском»**. Для каждого поля отдельно выбирается целевой инфоблок. Инфоблок, к которому относится сущность-владелец поля, и инфоблок, из которого выбираются элементы, могут быть разными. Стандартная настройка Битрикс «Множественное» определяет, можно выбрать один элемент или несколько.
 
-## Installation
+## Установка
 
-1. Copy `local/modules/bug.searchableiblockelement/` to the same path on the site.
-2. In the administrative panel open **Marketplace → Установленные решения** (or the local modules installation page), find **Searchable IBlock Element User Field**, and install it.
-3. Create a user field and choose the new type. Select its target information block and options.
+1. Скопируйте каталог `local/modules/ist.searchableiblockelement/` в такой же каталог на сайте.
+2. В административной части откройте страницу установки локальных модулей или установленных решений.
+3. Найдите модуль **«Поиск и привязка элементов инфоблока»** (разработчик — **ИСТ**) и нажмите «Установить».
+4. Создайте пользовательское поле и выберите тип «Привязка к элементу инфоблока с поиском». Укажите целевой инфоблок и параметры отображения.
 
-No edits to either `/local/php_interface/init.php` or `/bitrix/php_interface/init.php` are required. The installer registers `OnUserTypeBuildList`; the uninstaller removes that registration.
+Вручную изменять файлы `/local/php_interface/init.php` и `/bitrix/php_interface/init.php` не требуется. При установке модуль регистрирует обработчик события `main:OnUserTypeBuildList`, а при удалении снимает регистрацию.
 
-## Package
+## Состав модуля
 
-- `install/index.php` — module installation/uninstallation.
-- `include.php` — event callback bootstrap.
-- `lib/searchableiblockelementusertype.php` — custom user-field class.
-- `ajax.php`, `element_binding.js`, `element_binding.css` — search endpoint and control assets.
+- `install/index.php` — установка и удаление модуля.
+- `include.php` — подключение класса пользовательского поля.
+- `lib/searchableiblockelementusertype.php` — реализация пользовательского поля.
+- `ajax.php`, `element_binding.js`, `element_binding.css` — поиск элементов и интерфейс выбора.
 
-## Status
+## Состояние разработки
 
-Initial module package. It requires acceptance testing on an actual Bitrix 16.5.4 / PHP 5.6.40 staging site. See [installation and test checklist](docs/installation.md), [architecture](docs/architecture.md), and [compatibility notes](docs/bitrix-16-compatibility.md).
+Пакет подготовлен, но требует приёмочного тестирования на стенде с точными версиями 1С-Битрикс 16.5.4 и PHP 5.6.40. Перечень проверок приведён в [инструкции по установке и тестированию](docs/installation.md), описание устройства — в [архитектуре](docs/architecture.md), особенности совместимости — в [заметках по совместимости](docs/bitrix-16-compatibility.md).
