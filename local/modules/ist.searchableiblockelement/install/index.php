@@ -17,8 +17,8 @@ class ist_searchableiblockelement extends CModule
         include __DIR__.'/version.php';
         $this->MODULE_VERSION = $arModuleVersion['VERSION'];
         $this->MODULE_VERSION_DATE = $arModuleVersion['VERSION_DATE'];
-        $this->MODULE_NAME = 'Поиск и привязка элементов инфоблока';
-        $this->MODULE_DESCRIPTION = 'Пользовательское поле главного модуля для поиска и выбора элементов информационного блока.';
+        $this->MODULE_NAME = 'Поиск элементов инфоблока (PHP 5.6)';
+        $this->MODULE_DESCRIPTION = 'Версия для PHP 5.6 и 1С-Битрикс 16.5.4. Предназначена только для старых сайтов на этой платформе. На современных сайтах под управлением 1С-Битрикс модуль работать не будет.';
     }
 
     public function DoInstall()
