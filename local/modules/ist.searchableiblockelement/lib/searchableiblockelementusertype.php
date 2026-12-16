@@ -12,7 +12,7 @@ class SearchableIBlockElementUserType
         return array(
             'USER_TYPE_ID' => self::USER_TYPE_ID,
             'CLASS_NAME' => __CLASS__,
-            'DESCRIPTION' => 'Привязка к элементу инфоблока с поиском',
+            'DESCRIPTION' => 'ИСТ: Привязка к элементу инфоблока с поиском',
             'BASE_TYPE' => 'int'
         );
     }
