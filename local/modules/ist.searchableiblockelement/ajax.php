@@ -2,16 +2,24 @@
 define('NO_KEEP_STATISTIC', true);
 define('NOT_CHECK_PERMISSIONS', true);
 define('BX_PUBLIC_MODE', true);
+ob_start();
 require($_SERVER['DOCUMENT_ROOT'].'/bitrix/modules/main/include/prolog_before.php');
 
 header('Content-Type: application/json; charset=UTF-8');
 
 function sie_json_response($data, $status)
 {
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
     if ($status) {
         header('HTTP/1.1 '.$status);
     }
-    echo json_encode($data);
+    $json = json_encode($data);
+    if ($json === false) {
+        $json = '{"error":"Не удалось сформировать JSON-ответ. Проверьте кодировку названий элементов инфоблока."}';
+    }
+    echo $json;
     die();
 }
 
@@ -24,11 +32,15 @@ if (!CModule::IncludeModule('iblock')) {
 
 $fieldId = intval(isset($_REQUEST['field_id']) ? $_REQUEST['field_id'] : 0);
 $query = trim(isset($_REQUEST['q']) ? $_REQUEST['q'] : '');
+$queryUtf8 = $query;
+if (defined('SITE_CHARSET') && strtoupper(SITE_CHARSET) !== 'UTF-8' && method_exists($APPLICATION, 'ConvertCharset')) {
+    $query = $APPLICATION->ConvertCharset($queryUtf8, 'UTF-8', SITE_CHARSET);
+}
 if ($fieldId <= 0 || ($query !== '' && strlen($query) < 2)) {
     sie_json_response(array('items' => array()), '');
 }
 if (function_exists('mb_substr')) {
-    $query = mb_substr($query, 0, 100, 'UTF-8');
+    $query = mb_substr($query, 0, 100, defined('SITE_CHARSET') ? SITE_CHARSET : 'UTF-8');
 } else {
     $query = substr($query, 0, 100);
 }
@@ -73,7 +85,11 @@ $rs = CIBlockElement::GetList(
     array('ID', 'NAME')
 );
 while ($row = $rs->Fetch()) {
-    $items[intval($row['ID'])] = array('id' => intval($row['ID']), 'name' => $row['NAME']);
+    $name = $row['NAME'];
+    if (defined('SITE_CHARSET') && strtoupper(SITE_CHARSET) !== 'UTF-8' && method_exists($APPLICATION, 'ConvertCharset')) {
+        $name = $APPLICATION->ConvertCharset($name, SITE_CHARSET, 'UTF-8');
+    }
+    $items[intval($row['ID'])] = array('id' => intval($row['ID']), 'name' => $name);
 }
 if (ctype_digit($query)) {
     $idFilter = array(
@@ -87,7 +103,11 @@ if (ctype_digit($query)) {
     }
     $byId = CIBlockElement::GetList(array(), $idFilter, false, array('nTopCount' => 1), array('ID', 'NAME'));
     while ($row = $byId->Fetch()) {
-        $items[intval($row['ID'])] = array('id' => intval($row['ID']), 'name' => $row['NAME']);
+        $name = $row['NAME'];
+        if (defined('SITE_CHARSET') && strtoupper(SITE_CHARSET) !== 'UTF-8' && method_exists($APPLICATION, 'ConvertCharset')) {
+            $name = $APPLICATION->ConvertCharset($name, SITE_CHARSET, 'UTF-8');
+        }
+        $items[intval($row['ID'])] = array('id' => intval($row['ID']), 'name' => $name);
     }
 }
 sie_json_response(array('items' => array_values($items)), '');
