@@ -20,6 +20,7 @@
         var multiple = root.getAttribute('data-multiple') === 'Y';
         var showId = root.getAttribute('data-show-id') === 'Y';
         var selected = root.querySelector('.sie-selected');
+        var emptyValue = root.querySelector('.sie-empty-value');
         var input = root.querySelector('.sie-search');
         var results = root.querySelector('.sie-results');
         var status = root.querySelector('.sie-status');
@@ -78,11 +79,15 @@
             remove.innerHTML = '&times;';
             chip.appendChild(remove);
 
-            var hidden = document.createElement('input');
-            hidden.type = 'hidden';
-            hidden.name = selected.querySelector('input[type="hidden"]').name;
-            hidden.value = item.id;
-            chip.appendChild(hidden);
+            if (multiple) {
+                var hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = emptyValue.name;
+                hidden.value = item.id;
+                chip.appendChild(hidden);
+            } else {
+                emptyValue.value = item.id;
+            }
             selected.appendChild(chip);
             input.value = '';
             clearResults();
@@ -131,7 +136,7 @@
             status.textContent = 'Поиск…';
             xhr = new XMLHttpRequest();
             xhr.open('GET', endpoint + '?field_id=' + encodeURIComponent(fieldId) +
-                '&q=' + encodeURIComponent(query) + '&sessid=' + encodeURIComponent(window.BX ? BX.bitrix_sessid() : ''), true);
+                '&q=' + encodeURIComponent(query) + '&sessid=' + encodeURIComponent(root.getAttribute('data-sessid') || ''), true);
             xhr.onreadystatechange = function () {
                 if (xhr.readyState !== 4 || current !== requestNo) {
                     return;
@@ -175,6 +180,9 @@
             if (event.target.classList.contains('sie-remove')) {
                 var chip = event.target.parentNode;
                 selected.removeChild(chip);
+                if (!multiple) {
+                    emptyValue.value = '';
+                }
             }
         });
 
