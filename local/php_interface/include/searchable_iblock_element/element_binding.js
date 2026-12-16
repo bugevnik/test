@@ -59,8 +59,9 @@
                 return;
             }
             if (!multiple) {
-                while (selected.firstChild) {
-                    selected.removeChild(selected.firstChild);
+                var previous = chips();
+                for (var p = 0; p < previous.length; p++) {
+                    selected.removeChild(previous[p]);
                 }
             }
             var chip = document.createElement('span');
