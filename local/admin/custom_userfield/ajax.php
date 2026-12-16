@@ -114,7 +114,7 @@ $filter = array(
 );
 
 /* Exact ID search is useful when an administrator pastes an element ID. */
-if (ctype_digit($query)) {
+if (preg_match('/^[0-9]+$/', $query)) {
     $filter['ID'] = intval($query);
 } else {
     $filter['%NAME'] = $query;
