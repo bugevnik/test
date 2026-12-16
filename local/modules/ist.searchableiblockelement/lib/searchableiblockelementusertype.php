@@ -131,14 +131,16 @@ class SearchableIBlockElementUserType
         }
         $placeholder = $multiple ? 'Выберите элементы' : 'Выберите элемент';
         $buttonText = $captions ? implode(', ', $captions) : $placeholder;
-        $html = '<div class="searchable-iblock-element" id="'.$instance.'" data-field-id="'.$fieldId.'" data-endpoint="'.$endpoint.'" data-multiple="'.($multiple ? 'Y' : 'N').'" data-show-id="'.($showId ? 'Y' : 'N').'" data-placeholder="'.htmlspecialcharsbx($placeholder).'" data-sessid="'.htmlspecialcharsbx(bitrix_sessid()).'">';
+        $html = '<div class="searchable-iblock-element" id="'.$instance.'" data-field-id="'.$fieldId.'" data-endpoint="'.$endpoint.'" data-multiple="'.($multiple ? 'Y' : 'N').'" data-show-id="'.($showId ? 'Y' : 'N').'" data-name="'.htmlspecialcharsbx($name).'" data-placeholder="'.htmlspecialcharsbx($placeholder).'" data-sessid="'.htmlspecialcharsbx(bitrix_sessid()).'">';
         if ($multiple) {
             foreach ($selected as $id => $title) {
-                $html .= '<input type="hidden" class="sie-value" name="'.htmlspecialcharsbx($name).'" value="'.intval($id).'">';
+                $html .= '<input type="hidden" class="sie-value" name="'.htmlspecialcharsbx($name).'" value="'.intval($id).'" data-label="'.htmlspecialcharsbx(($showId ? '['.$id.'] ' : '').$title).'">';
             }
         } else {
             $selectedId = $selected ? intval(key($selected)) : '';
-            $html .= '<input type="hidden" class="sie-value" name="'.htmlspecialcharsbx($name).'" value="'.$selectedId.'">';
+            $selectedTitle = $selected ? reset($selected) : '';
+            $selectedLabel = $selected ? (($showId ? '['.$selectedId.'] ' : '').$selectedTitle) : '';
+            $html .= '<input type="hidden" class="sie-value" name="'.htmlspecialcharsbx($name).'" value="'.$selectedId.'" data-label="'.htmlspecialcharsbx($selectedLabel).'">';
         }
         $html .= '<button type="button" class="sie-select" aria-haspopup="listbox" aria-expanded="false"'.($disabled ? ' disabled="disabled"' : '').'>'.htmlspecialcharsbx($buttonText).'<span class="sie-caret" aria-hidden="true"></span></button>';
         $html .= '<div class="sie-dropdown" hidden>';
