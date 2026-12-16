@@ -115,10 +115,9 @@ class SearchableIBlockElementUserType
         $fieldId = intval($arUserField['ID']);
         $name = $arHtmlControl['NAME'];
         $values = isset($arHtmlControl['VALUE']) ? $arHtmlControl['VALUE'] : '';
-        if ($multiple && !is_array($values)) {
-            $values = array();
-        }
-        if (!$multiple && is_array($values)) {
+        if ($multiple) {
+            $values = is_array($values) ? $values : array();
+        } elseif (is_array($values)) {
             $values = reset($values);
         }
         $selected = self::GetSelectedElements($arUserField, $values);
@@ -126,26 +125,27 @@ class SearchableIBlockElementUserType
         $showId = !isset($arUserField['SETTINGS']['SHOW_ID']) || $arUserField['SETTINGS']['SHOW_ID'] !== 'N';
         $instance = 'sie_'.substr(md5(uniqid('', true)), 0, 12);
         $endpoint = '/local/modules/ist.searchableiblockelement/ajax.php';
-        $html = '<div class="searchable-iblock-element" id="'.$instance.'" data-field-id="'.$fieldId.'" data-endpoint="'.$endpoint.'" data-multiple="'.($multiple ? 'Y' : 'N').'" data-show-id="'.($showId ? 'Y' : 'N').'" data-sessid="'.htmlspecialcharsbx(bitrix_sessid()).'">';
-        $html .= '<div class="sie-selected">';
-        $html .= '<input type="hidden" class="sie-empty-value" name="'.htmlspecialcharsbx($name).'" value="'.(!$multiple && $selected ? intval(key($selected)) : '').'">';
+        $captions = array();
         foreach ($selected as $id => $title) {
-            $caption = ($showId ? '['.$id.'] ' : '').$title;
-            $html .= '<span class="sie-chip" data-id="'.$id.'"><span class="sie-chip-title">'.htmlspecialcharsbx($caption).'</span>';
-            if (!$disabled) {
-                $html .= '<button type="button" class="sie-remove" aria-label="Удалить">&times;</button>';
-            }
-            if ($multiple) {
-                $html .= '<input type="hidden" name="'.htmlspecialcharsbx($name).'" value="'.$id.'">';
-            }
-            $html .= '</span>';
+            $captions[] = ($showId ? '['.$id.'] ' : '').$title;
         }
-        $html .= '</div>';
-        if (!$disabled) {
-            $html .= '<div class="sie-search-wrap"><input type="text" class="sie-search" autocomplete="off" placeholder="Начните вводить название или ID"><div class="sie-results" role="listbox" aria-live="polite"></div></div>';
-            $html .= '<div class="sie-status" aria-live="polite"></div>';
+        $placeholder = $multiple ? 'Выберите элементы' : 'Выберите элемент';
+        $buttonText = $captions ? implode(', ', $captions) : $placeholder;
+        $html = '<div class="searchable-iblock-element" id="'.$instance.'" data-field-id="'.$fieldId.'" data-endpoint="'.$endpoint.'" data-multiple="'.($multiple ? 'Y' : 'N').'" data-show-id="'.($showId ? 'Y' : 'N').'" data-placeholder="'.htmlspecialcharsbx($placeholder).'" data-sessid="'.htmlspecialcharsbx(bitrix_sessid()).'">';
+        if ($multiple) {
+            foreach ($selected as $id => $title) {
+                $html .= '<input type="hidden" class="sie-value" name="'.htmlspecialcharsbx($name).'" value="'.intval($id).'">';
+            }
+        } else {
+            $selectedId = $selected ? intval(key($selected)) : '';
+            $html .= '<input type="hidden" class="sie-value" name="'.htmlspecialcharsbx($name).'" value="'.$selectedId.'">';
         }
-        $html .= '</div>';
+        $html .= '<button type="button" class="sie-select" aria-haspopup="listbox" aria-expanded="false"'.($disabled ? ' disabled="disabled"' : '').'>'.htmlspecialcharsbx($buttonText).'<span class="sie-caret" aria-hidden="true"></span></button>';
+        $html .= '<div class="sie-dropdown" hidden>';
+        $html .= '<input type="search" class="sie-search" autocomplete="off" placeholder="Поиск..." aria-label="Поиск элементов">';
+        $html .= '<div class="sie-results" role="listbox" aria-live="polite"></div>';
+        $html .= '<div class="sie-status" aria-live="polite">Загрузка списка...</div>';
+        $html .= '</div></div>';
         self::AddAssets();
         return $html;
     }
