@@ -83,7 +83,7 @@
                     return;
                 }
                 try {
-                    var responseText = request.responseText.replace(/^\\uFEFF/, '').replace(/^\\s+/, '');
+                    var responseText = request.responseText.replace(/^\uFEFF/, '').replace(/^\s+/, '');
                     var data = JSON.parse(responseText);
                     if (data.error) { status.textContent = data.error; return; }
                     render(data.items || []);
