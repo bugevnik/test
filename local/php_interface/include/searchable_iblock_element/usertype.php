@@ -128,14 +128,17 @@ class SearchableIBlockElementUserType
         $endpoint = '/local/php_interface/include/searchable_iblock_element/ajax.php';
         $html = '<div class="searchable-iblock-element" id="'.$instance.'" data-field-id="'.$fieldId.'" data-endpoint="'.$endpoint.'" data-multiple="'.($multiple ? 'Y' : 'N').'" data-show-id="'.($showId ? 'Y' : 'N').'" data-sessid="'.htmlspecialcharsbx(bitrix_sessid()).'">';
         $html .= '<div class="sie-selected">';
-        $html .= '<input type="hidden" class="sie-empty-value" name="'.htmlspecialcharsbx($name).'" value="">';
+        $html .= '<input type="hidden" class="sie-empty-value" name="'.htmlspecialcharsbx($name).'" value="'.(!$multiple && $selected ? intval(key($selected)) : '').'">';
         foreach ($selected as $id => $title) {
             $caption = ($showId ? '['.$id.'] ' : '').$title;
             $html .= '<span class="sie-chip" data-id="'.$id.'"><span class="sie-chip-title">'.htmlspecialcharsbx($caption).'</span>';
             if (!$disabled) {
                 $html .= '<button type="button" class="sie-remove" aria-label="Удалить">&times;</button>';
             }
-            $html .= '<input type="hidden" name="'.htmlspecialcharsbx($name).'" value="'.$id.'"></span>';
+            if ($multiple) {
+                $html .= '<input type="hidden" name="'.htmlspecialcharsbx($name).'" value="'.$id.'">';
+            }
+            $html .= '</span>';
         }
         $html .= '</div>';
         if (!$disabled) {
