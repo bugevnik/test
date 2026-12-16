@@ -1,0 +1,174 @@
+/*
+ * Dependency-free admin UI for UF_CONTENT.
+ * All selectors are scoped to .bx-element-binding.
+ */
+
+.bx-element-binding {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    max-width: 620px;
+    vertical-align: top;
+    font: 13px/1.4 Arial, sans-serif;
+    color: #333;
+}
+
+.bx-element-binding__native {
+    position: absolute !important;
+    left: -10000px !important;
+    top: auto !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+}
+
+.bx-element-binding__control {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 10px;
+    border: 1px solid #c6cdd3;
+    border-radius: 3px;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+    text-align: left;
+}
+
+.bx-element-binding__control:hover {
+    border-color: #87949f;
+}
+
+.bx-element-binding__control:focus {
+    outline: none;
+    border-color: #3bc8f5;
+    box-shadow: 0 0 0 1px #3bc8f5;
+}
+
+.bx-element-binding__value {
+    overflow: hidden;
+    flex: 1 1 auto;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.bx-element-binding__placeholder {
+    color: #8a959e;
+}
+
+.bx-element-binding__arrow {
+    flex: 0 0 auto;
+    margin-left: 12px;
+    color: #7c898f;
+    font-size: 11px;
+}
+
+.bx-element-binding__clear {
+    display: none;
+    flex: 0 0 auto;
+    margin: 0 8px 0 10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #89949b;
+    font: bold 18px/1 Arial, sans-serif;
+    cursor: pointer;
+}
+
+.bx-element-binding.has-value .bx-element-binding__clear {
+    display: inline-block;
+}
+
+.bx-element-binding__dropdown {
+    position: absolute;
+    z-index: 10020;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: none;
+    box-sizing: border-box;
+    margin-top: 3px;
+    padding: 8px;
+    border: 1px solid #c6cdd3;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .16);
+}
+
+.bx-element-binding.is-open .bx-element-binding__dropdown {
+    display: block;
+}
+
+.bx-element-binding__search {
+    box-sizing: border-box;
+    width: 100%;
+    height: 34px;
+    padding: 7px 9px;
+    border: 1px solid #c6cdd3;
+    border-radius: 2px;
+    outline: none;
+    font: 13px Arial, sans-serif;
+}
+
+.bx-element-binding__search:focus {
+    border-color: #3bc8f5;
+    box-shadow: 0 0 0 1px #3bc8f5;
+}
+
+.bx-element-binding__results {
+    overflow-y: auto;
+    max-height: 280px;
+    margin-top: 7px;
+}
+
+.bx-element-binding__item {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 9px;
+    border: 0;
+    border-radius: 2px;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+    text-align: left;
+    font: 13px/1.4 Arial, sans-serif;
+}
+
+.bx-element-binding__item:hover,
+.bx-element-binding__item.is-active {
+    background: #eaf6fc;
+}
+
+.bx-element-binding__item-id {
+    display: inline-block;
+    min-width: 48px;
+    margin-right: 7px;
+    color: #8a959e;
+    font-size: 11px;
+}
+
+.bx-element-binding__empty,
+.bx-element-binding__status {
+    padding: 10px 9px;
+    color: #89949b;
+    font-size: 12px;
+}
+
+.bx-element-binding__status.is-error {
+    color: #c94b4b;
+}
+
+.bx-element-binding mark {
+    padding: 0;
+    background: #fff0a6;
+    color: inherit;
+}
+
+@media (max-width: 600px) {
+    .bx-element-binding {
+        max-width: 100%;
+    }
+}
