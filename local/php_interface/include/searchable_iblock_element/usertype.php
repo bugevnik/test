@@ -126,11 +126,9 @@ class SearchableIBlockElementUserType
         $showId = !isset($arUserField['SETTINGS']['SHOW_ID']) || $arUserField['SETTINGS']['SHOW_ID'] !== 'N';
         $instance = 'sie_'.substr(md5(uniqid('', true)), 0, 12);
         $endpoint = '/local/php_interface/include/searchable_iblock_element/ajax.php';
-        $html = '<div class="searchable-iblock-element" id="'.$instance.'" data-field-id="'.$fieldId.'" data-endpoint="'.$endpoint.'" data-multiple="'.($multiple ? 'Y' : 'N').'" data-show-id="'.($showId ? 'Y' : 'N').'">';
+        $html = '<div class="searchable-iblock-element" id="'.$instance.'" data-field-id="'.$fieldId.'" data-endpoint="'.$endpoint.'" data-multiple="'.($multiple ? 'Y' : 'N').'" data-show-id="'.($showId ? 'Y' : 'N').'" data-sessid="'.htmlspecialcharsbx(bitrix_sessid()).'">';
         $html .= '<div class="sie-selected">';
-        if ($multiple) {
-            $html .= '<input type="hidden" name="'.htmlspecialcharsbx($name).'" value="">';
-        }
+        $html .= '<input type="hidden" class="sie-empty-value" name="'.htmlspecialcharsbx($name).'" value="">';
         foreach ($selected as $id => $title) {
             $caption = ($showId ? '['.$id.'] ' : '').$title;
             $html .= '<span class="sie-chip" data-id="'.$id.'"><span class="sie-chip-title">'.htmlspecialcharsbx($caption).'</span>';
@@ -195,6 +193,11 @@ class SearchableIBlockElementUserType
         return self::RenderControl($arUserField, $arHtmlControl, true);
     }
 
+    public static function GetAdminListViewHTMLMulty($arUserField, $arHtmlControl)
+    {
+        return self::GetAdminListViewHTML($arUserField, $arHtmlControl);
+    }
+
     public static function GetFilterHTML($arUserField, $arHtmlControl)
     {
         return '<input type="text" name="'.htmlspecialcharsbx($arHtmlControl['NAME']).'" value="'.htmlspecialcharsbx($arHtmlControl['VALUE']).'" placeholder="ID элемента">';
@@ -205,7 +208,7 @@ class SearchableIBlockElementUserType
         $errors = array();
         $iblockId = intval($arUserField['SETTINGS']['IBLOCK_ID']);
         if ($iblockId <= 0) {
-            $errors[] = array('ข้อความ' => 'Не выбран инфоблок для пользовательского поля.');
+            $errors[] = array('id' => $arUserField['FIELD_NAME'], 'text' => 'Не выбран инфоблок для пользовательского поля.');
             return $errors;
         }
         $values = is_array($value) ? $value : array($value);
@@ -220,7 +223,7 @@ class SearchableIBlockElementUserType
             return $errors;
         }
         if (!CModule::IncludeModule('iblock')) {
-            $errors[] = array('ข้อความ' => 'Не удалось подключить модуль инфоблоков.');
+            $errors[] = array('id' => $arUserField['FIELD_NAME'], 'text' => 'Не удалось подключить модуль инфоблоков.');
             return $errors;
         }
         $found = array();
@@ -229,7 +232,7 @@ class SearchableIBlockElementUserType
             $found[] = intval($row['ID']);
         }
         if (count($found) !== count($ids)) {
-            $errors[] = array('ข้อความ' => 'Одно или несколько выбранных значений не принадлежат целевому инфоблоку.');
+            $errors[] = array('id' => $arUserField['FIELD_NAME'], 'text' => 'Одно или несколько выбранных значений не принадлежат целевому инфоблоку.');
         }
         return $errors;
     }
