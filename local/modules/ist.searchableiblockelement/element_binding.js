@@ -130,13 +130,7 @@
             }
         }
 
-        each(selectedInputs(), function (el) {
-            var chipLabel = '';
-            var optionNodes = [];
-            // Initial label is rendered by PHP in the button; preserve it until a new selection.
-            el.setAttribute('data-label', chipLabel);
-        });
-        // Keep the server-rendered caption when no selection is changed.
+        // Подписи выбранных значений передаются из PHP в data-label.
         button.addEventListener('click', function () { if (opened) close(); else open(); });
         input.addEventListener('input', function () {
             if (timer) window.clearTimeout(timer);
