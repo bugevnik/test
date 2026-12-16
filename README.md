@@ -1,36 +1,30 @@
-# Bitrix 16.5: AJAX element binding field (prototype)
+# Searchable IBlock Element — custom Bitrix user-field type
 
-A dependency-free administrative UI enhancement for the standard Bitrix user field "Привязка к элементу" (iblock_element), designed for PHP 5.6.
+A reusable custom **main-module user-field type** for legacy 1C-Bitrix installations.
 
-## Current prototype target
+Target platform: Bitrix Site Management 16.5.4, PHP 5.6.40.
 
-- Admin page: /bitrix/admin/iblock_section_edit.php
-- Section iblock: 24
-- User field ID: 4
-- User field code: UF_CONTENT
+## Goal
 
-The enhancement keeps the original select[name="UF_CONTENT"] in the form and updates its value, so normal Bitrix form submission remains responsible for saving.
+Add a distinct user-field type named **"Привязка к элементу с поиском"**. When creating a user field, an administrator chooses the target information block. In edit forms, the field renders a custom searchable dropdown with AJAX lookup.
 
-## Files
+The type is intended for user fields attached to sections and elements of any information block. It is not tied to a particular field code, field ID, owner iblock ID, or target iblock ID.
 
-- local/admin/custom_userfield/element_binding.js — custom dropdown, local filtering, AJAX search.
-- local/admin/custom_userfield/element_binding.css — isolated styles.
-- local/admin/custom_userfield/ajax.php — permission-checked element search endpoint.
-- install/init-snippet.php — code to merge into the existing /local/php_interface/init.php.
+## Current development status
 
-## Installation
+Architecture and compatibility research. The abandoned one-off prototype for UF_CONTENT has been removed from this feature branch.
 
-1. Back up the site and the current /local/php_interface/init.php.
-2. Copy the local directory from this repository into the site's document root.
-3. Merge install/init-snippet.php into the existing /local/php_interface/init.php. Do not replace an existing init.php; preserve its current contents.
-4. Clear Bitrix cache if the admin page keeps serving old assets.
-5. Open a section of iblock 24 and test selecting/saving an element.
+See [docs/architecture.md](docs/architecture.md) for the implementation contract and [docs/bitrix-16-compatibility.md](docs/bitrix-16-compatibility.md) for legacy API notes.
 
-The snippet activates only for iblock 24's section edit page and field UF_CONTENT. The AJAX endpoint independently verifies field ID, entity ID, field code, type and the target iblock configured in the user field.
+## Compatibility rules
 
-## Notes
+- PHP syntax compatible with PHP 5.6.
+- No third-party JavaScript plugins.
+- No Composer, npm, or build step.
+- Use the legacy main-module user-field extension point: OnUserTypeBuildList.
+- Keep value storage compatible with the standard integer element-ID model.
+- Resolve target iblock and field metadata from the user-field settings at runtime.
 
-- No third-party JavaScript or CSS libraries are used.
-- PHP code avoids syntax newer than PHP 5.6.
-- Existing options are searchable locally immediately; after two characters the endpoint searches the configured target iblock and returns up to 30 matches.
-- This is an initial prototype. Test on a staging copy first. If the field's actual target iblock or settings differ, inspect user field ID 4 before enabling it.
+## Development branch
+
+feature/universal-user-field
