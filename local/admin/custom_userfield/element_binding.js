@@ -136,8 +136,9 @@
         control.setAttribute('aria-expanded', 'false');
 
         var valueLabel = createElement('span', 'bx-element-binding__value');
-        var clearButton = createElement('button', 'bx-element-binding__clear', '×');
-        clearButton.type = 'button';
+        var clearButton = createElement('span', 'bx-element-binding__clear', '×');
+        clearButton.setAttribute('role', 'button');
+        clearButton.setAttribute('tabindex', '0');
         clearButton.setAttribute('aria-label', 'Очистить выбор');
 
         var arrow = createElement('span', 'bx-element-binding__arrow', '▼');
@@ -296,6 +297,12 @@
         }
 
         function searchItems(query) {
+            var sequence = ++requestSequence;
+            if (activeRequest && activeRequest.abort) {
+                activeRequest.abort();
+                activeRequest = null;
+            }
+
             var localItems = filterLocal(query);
             renderItems(localItems, query, 'Ничего не найдено среди загруженных элементов');
 
@@ -305,11 +312,6 @@
 
             if (!getSessionId()) {
                 return;
-            }
-
-            var sequence = ++requestSequence;
-            if (activeRequest && activeRequest.abort) {
-                activeRequest.abort();
             }
 
             var status = createElement('div', 'bx-element-binding__status', 'Поиск...');
@@ -340,10 +342,17 @@
             }
         });
 
-        clearButton.addEventListener('click', function (event) {
+        function clearSelection(event) {
             event.preventDefault();
             event.stopPropagation();
             chooseItem({ id: '', name: '' });
+        }
+
+        clearButton.addEventListener('click', clearSelection);
+        clearButton.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ' || event.keyCode === 13 || event.keyCode === 32) {
+                clearSelection(event);
+            }
         });
 
         search.addEventListener('input', function () {
