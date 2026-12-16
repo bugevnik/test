@@ -203,7 +203,8 @@ class SearchableIBlockElementUserType
 
     public static function GetFilterHTML($arUserField, $arHtmlControl)
     {
-        return '<input type="text" name="'.htmlspecialcharsbx($arHtmlControl['NAME']).'" value="'.htmlspecialcharsbx($arHtmlControl['VALUE']).'" placeholder="ID элемента">';
+        $filterValue = isset($arHtmlControl['VALUE']) && !is_array($arHtmlControl['VALUE']) ? $arHtmlControl['VALUE'] : '';
+        return '<input type="text" name="'.htmlspecialcharsbx($arHtmlControl['NAME']).'" value="'.htmlspecialcharsbx($filterValue).'" placeholder="ID элемента">';
     }
 
     public static function CheckFields($arUserField, $value)
@@ -230,7 +231,11 @@ class SearchableIBlockElementUserType
             return $errors;
         }
         $found = array();
-        $rs = CIBlockElement::GetList(array(), array('IBLOCK_ID' => $iblockId, 'ID' => $ids), false, false, array('ID'));
+        $filter = array('IBLOCK_ID' => $iblockId, 'ID' => $ids, 'CHECK_PERMISSIONS' => 'Y', 'MIN_PERMISSION' => 'R');
+        if (!isset($arUserField['SETTINGS']['ACTIVE_FILTER']) || $arUserField['SETTINGS']['ACTIVE_FILTER'] !== 'N') {
+            $filter['ACTIVE'] = 'Y';
+        }
+        $rs = CIBlockElement::GetList(array(), $filter, false, false, array('ID'));
         while ($row = $rs->Fetch()) {
             $found[] = intval($row['ID']);
         }
