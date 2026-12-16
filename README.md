@@ -1,30 +1,28 @@
 # Searchable IBlock Element — custom Bitrix user-field type
 
-A reusable custom **main-module user-field type** for legacy 1C-Bitrix installations.
+Reusable main-module user-field type for legacy 1C-Bitrix installations.
 
-Target platform: Bitrix Site Management 16.5.4, PHP 5.6.40.
+**Target:** Bitrix Site Management 16.5.4, PHP 5.6.40.
 
-## Goal
+## What it does
 
-Add a distinct user-field type named **"Привязка к элементу с поиском"**. When creating a user field, an administrator chooses the target information block. In edit forms, the field renders a custom searchable dropdown with AJAX lookup.
+Adds the user-field type **«Привязка к элементу инфоблока с поиском»**. Each field definition has its own target information block. The edit control searches elements over AJAX and supports both single and the standard Bitrix multiple-value mode.
 
-The type is intended for user fields attached to sections and elements of any information block. It is not tied to a particular field code, field ID, owner iblock ID, or target iblock ID.
+It is independent of the owner entity: the field can be attached to sections or elements of any information block and select from a different target information block.
 
-## Current development status
+## Install
 
-Architecture and compatibility research. The abandoned one-off prototype for UF_CONTENT has been removed from this feature branch.
+See [docs/installation.md](docs/installation.md). In brief, copy the `local/php_interface/include/searchable_iblock_element` directory and include its `init.php` from `/local/php_interface/init.php`.
 
-See [docs/architecture.md](docs/architecture.md) for the implementation contract and [docs/bitrix-16-compatibility.md](docs/bitrix-16-compatibility.md) for legacy API notes.
+## Implementation
 
-## Compatibility rules
+- Main-module extension point: `OnUserTypeBuildList`.
+- Type ID: `searchable_iblock_element`.
+- Stored values: standard integer element IDs; standard user-field `MULTIPLE` flag controls multiplicity.
+- Search endpoint trusts the field definition ID only; target iblock is read from server-side field settings.
+- Vanilla JavaScript + XMLHttpRequest; no third-party dependencies.
+- PHP 5.6-compatible syntax; legacy Bitrix APIs only.
 
-- PHP syntax compatible with PHP 5.6.
-- No third-party JavaScript plugins.
-- No Composer, npm, or build step.
-- Use the legacy main-module user-field extension point: OnUserTypeBuildList.
-- Keep value storage compatible with the standard integer element-ID model.
-- Resolve target iblock and field metadata from the user-field settings at runtime.
+## Development status
 
-## Development branch
-
-feature/universal-user-field
+Initial implementation is committed to `feature/universal-user-field`. It still requires acceptance testing on an actual Bitrix 16.5.4 / PHP 5.6.40 staging site. See [the test checklist](docs/installation.md#current-implementation-status), [architecture](docs/architecture.md), and [compatibility notes](docs/bitrix-16-compatibility.md).
