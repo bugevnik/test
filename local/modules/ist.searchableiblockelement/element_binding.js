@@ -103,6 +103,22 @@
             search('');
             input.focus();
         }
+        function clearSelection() {
+            if (multiple) {
+                each(selectedInputs(), function (el) {
+                    if (el.parentNode) el.parentNode.removeChild(el);
+                });
+            } else {
+                var hiddenSingle = root.querySelector('.sie-value');
+                if (hiddenSingle) {
+                    hiddenSingle.value = '';
+                    hiddenSingle.setAttribute('data-label', '');
+                }
+            }
+            updateCaption();
+            close();
+        }
+
         function choose(item) {
             var existing = selectedInputs(), found = false;
             each(existing, function (el) {
@@ -134,6 +150,10 @@
         }
 
         // Подписи выбранных значений передаются из PHP в data-label.
+        var clearButton = root.querySelector('.sie-clear-choice');
+        if (clearButton) {
+            clearButton.addEventListener('click', clearSelection);
+        }
         button.addEventListener('click', function () { if (opened) close(); else open(); });
         input.addEventListener('input', function () {
             if (timer) window.clearTimeout(timer);
