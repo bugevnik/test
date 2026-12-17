@@ -157,6 +157,24 @@ class SearchableIBlockElementUserType
             $html .= '<input type="hidden" class="sie-value" name="'.htmlspecialcharsbx($name).'" value="'.$selectedId.'" data-label="'.htmlspecialcharsbx($selectedLabel).'">';
         }
         $html .= '<button type="button" class="sie-select" aria-haspopup="listbox" aria-expanded="false"'.($disabled ? ' disabled="disabled"' : '').'>'.htmlspecialcharsbx($buttonText).'<span class="sie-caret" aria-hidden="true"></span></button>';
+        if ($selected && CModule::IncludeModule('iblock')) {
+            $iblockId = intval($arUserField['SETTINGS']['IBLOCK_ID']);
+            $iblockType = '';
+            $rsIblock = CIBlock::GetByID($iblockId);
+            if ($iblockRow = $rsIblock->Fetch()) {
+                $iblockType = $iblockRow['IBLOCK_TYPE_ID'];
+            }
+            $adminRoot = defined('BX_ROOT') ? BX_ROOT : '/bitrix';
+            $languageId = defined('LANGUAGE_ID') ? LANGUAGE_ID : 'ru';
+            $html .= '<div class="sie-edit-links">';
+            foreach ($selected as $selectedElementId => $selectedElementName) {
+                $editUrl = $adminRoot.'/admin/iblock_element_edit.php?IBLOCK_ID='.$iblockId.
+                    '&type='.urlencode($iblockType).'&ID='.intval($selectedElementId).
+                    '&lang='.urlencode($languageId);
+                $html .= '<a class="sie-edit-link" href="'.htmlspecialcharsbx($editUrl).'" target="_blank" rel="noopener noreferrer">Редактировать связанный элемент</a>';
+            }
+            $html .= '</div>';
+        }
         $html .= '<div class="sie-dropdown" hidden>';
         $html .= '<button type="button" class="sie-clear-choice">Очистить выбор</button>';
         $html .= '<input type="search" class="sie-search" autocomplete="off" placeholder="Поиск..." aria-label="Поиск элементов">';
