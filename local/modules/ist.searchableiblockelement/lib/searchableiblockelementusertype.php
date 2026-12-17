@@ -121,6 +121,15 @@ class SearchableIBlockElementUserType
             $values = reset($values);
         }
         $selected = self::GetSelectedElements($arUserField, $values);
+        if (!$multiple) {
+            // Для одиночного поля ID берём из исходного VALUE Bitrix,
+            // а не из ключа результата выборки: ключ результата может быть 0.
+            $selectedId = intval($values);
+            if ($selectedId > 0 && $selected) {
+                $selectedTitle = reset($selected);
+                $selected = array($selectedId => $selectedTitle);
+            }
+        }
         $disabled = isset($arUserField['EDIT_IN_LIST']) && $arUserField['EDIT_IN_LIST'] !== 'Y';
         $showId = !isset($arUserField['SETTINGS']['SHOW_ID']) || $arUserField['SETTINGS']['SHOW_ID'] !== 'N';
         $instance = 'sie_'.substr(md5(uniqid('', true)), 0, 12);
