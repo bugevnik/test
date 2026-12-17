@@ -146,13 +146,19 @@ class SearchableIBlockElementUserType
                 $html .= '<input type="hidden" class="sie-value" name="'.htmlspecialcharsbx($name).'" value="'.intval($id).'" data-label="'.htmlspecialcharsbx(($showId ? '['.$id.'] ' : '').$title).'">';
             }
         } else {
-            $selectedId = $selected ? intval(key($selected)) : '';
-            $selectedTitle = $selected ? reset($selected) : '';
+            $selectedId = '';
+            $selectedTitle = '';
+            if (!empty($selected)) {
+                $selectedKeys = array_keys($selected);
+                $selectedId = intval($selectedKeys[0]);
+                $selectedTitle = reset($selected);
+            }
             $selectedLabel = $selected ? (($showId ? '['.$selectedId.'] ' : '').$selectedTitle) : '';
             $html .= '<input type="hidden" class="sie-value" name="'.htmlspecialcharsbx($name).'" value="'.$selectedId.'" data-label="'.htmlspecialcharsbx($selectedLabel).'">';
         }
         $html .= '<button type="button" class="sie-select" aria-haspopup="listbox" aria-expanded="false"'.($disabled ? ' disabled="disabled"' : '').'>'.htmlspecialcharsbx($buttonText).'<span class="sie-caret" aria-hidden="true"></span></button>';
         $html .= '<div class="sie-dropdown" hidden>';
+        $html .= '<button type="button" class="sie-clear-choice">Очистить выбор</button>';
         $html .= '<input type="search" class="sie-search" autocomplete="off" placeholder="Поиск..." aria-label="Поиск элементов">';
         $html .= '<div class="sie-results" role="listbox" aria-live="polite"></div>';
         $html .= '<div class="sie-status" aria-live="polite">Загрузка списка...</div>';
