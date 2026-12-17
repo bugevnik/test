@@ -103,7 +103,13 @@
             search('');
             input.focus();
         }
+        function hideEditLinks() {
+            var links = root.querySelector('.sie-edit-links');
+            if (links) links.style.display = 'none';
+        }
+
         function clearSelection() {
+            hideEditLinks();
             if (multiple) {
                 each(selectedInputs(), function (el) {
                     if (el.parentNode) el.parentNode.removeChild(el);
@@ -120,6 +126,7 @@
         }
 
         function choose(item) {
+            hideEditLinks();
             var existing = selectedInputs(), found = false;
             each(existing, function (el) {
                 if (el.value === String(item.id)) found = true;
